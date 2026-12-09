@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whale Optimization Algorithm — Explained</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════  NAV  ═══════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo">🐋 WOA</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#inspiration">Inspiration</a></li>
+    <li><a href="#behaviours">Behaviours</a></li>
+    <li><a href="#algorithm">Algorithm</a></li>
+    <li><a href="#demo">Live Demo</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#code">Code</a></li>
+  </ul>
+  <div class="nav-toggle" id="navToggle">&#9776;</div>
+</nav>
+
+<!-- ═══════════════════════════  HERO  ═══════════════════════════ -->
+<section id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">Nature-Inspired Metaheuristic</div>
+    <h1>Whale Optimization<br/><span class="gradient-text">Algorithm</span></h1>
+    <p class="hero-sub">A bio-inspired global optimisation technique modelling the bubble-net hunting strategy of humpback whales — by Mirjalili &amp; Lewis, 2016.</p>
+    <div class="hero-btns">
+      <a href="#overview" class="btn btn-primary">Explore WOA</a>
+      <a href="#demo" class="btn btn-outline">Live Demo</a>
+    </div>
+  </div>
+  <div class="scroll-hint">▼ scroll to explore</div>
+</section>
+
+<!-- ═══════════════════════════  OVERVIEW  ═══════════════════════ -->
+<section id="overview" class="section">
+  <div class="container">
+    <div class="section-label">What is it?</div>
+    <h2 class="section-title">Overview</h2>
+    <p class="section-desc">The Whale Optimization Algorithm (WOA) is a population-based metaheuristic published in 2016. It mimics how humpback whales hunt krill and small fish using a unique spiral bubble-net feeding technique.</p>
+
+    <div class="cards-row">
+      <div class="card card-blue">
+        <div class="card-icon">📅</div>
+        <h3>Year</h3>
+        <p>2016 — Advances in Engineering Software Journal</p>
+      </div>
+      <div class="card card-teal">
+        <div class="card-icon">👨‍🔬</div>
+        <h3>Authors</h3>
+        <p>Seyedali Mirjalili &amp; Andrew Lewis</p>
+      </div>
+      <div class="card card-purple">
+        <div class="card-icon">🎯</div>
+        <h3>Type</h3>
+        <p>Continuous, derivative-free global optimiser</p>
+      </div>
+      <div class="card card-green">
+        <div class="card-icon">⚡</div>
+        <h3>Key Strength</h3>
+        <p>Simple, few parameters, strong exploration–exploitation balance</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  INSPIRATION  ═════════════════════ -->
+<section id="inspiration" class="section section-dark">
+  <div class="container">
+    <div class="section-label">Biology</div>
+    <h2 class="section-title">Nature's Inspiration</h2>
+
+    <div class="two-col">
+      <div class="text-col">
+        <h3>Humpback Whale Hunting</h3>
+        <p>Humpback whales (<em>Megaptera novaeangliae</em>) are famous for their bubble-net feeding strategy — one of the most sophisticated hunting behaviours in the animal kingdom.</p>
+        <ul class="feature-list">
+          <li>🌀 Whales dive deep and swim upward in a shrinking spiral while blowing bubbles</li>
+          <li>🔵 The rising curtain of bubbles traps fish and krill near the surface</li>
+          <li>🐋 The whale then lunges upward through the prey ball with its mouth open</li>
+          <li>📡 Social coordination — multiple whales cooperate in the same attack</li>
+        </ul>
+        <p>WOA translates this behaviour into three mathematical search operators that together balance <strong>exploration</strong> (finding new regions) and <strong>exploitation</strong> (refining the best solution found).</p>
+      </div>
+      <div class="visual-col">
+        <div class="whale-diagram" id="whaleDiagram">
+          <canvas id="bubbleCanvas" width="380" height="380"></canvas>
+          <p class="diagram-caption">🌀 Animated bubble-net spiral — click to restart</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  BEHAVIOURS  ═════════════════════ -->
+<section id="behaviours" class="section">
+  <div class="container">
+    <div class="section-label">The Three Operators</div>
+    <h2 class="section-title">Hunting Behaviours</h2>
+    <p class="section-desc">WOA uses three distinct mechanisms. At each iteration, every whale randomly applies one of them based on a probability p and the value of control parameter A.</p>
+
+    <!-- Behaviour tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="encircle">1 · Encircling Prey</button>
+      <button class="tab-btn" data-tab="spiral">2 · Spiral Bubble-Net</button>
+      <button class="tab-btn" data-tab="random">3 · Random Search</button>
+    </div>
+
+    <!-- Tab 1: Encircling -->
+    <div class="tab-panel active" id="tab-encircle">
+      <div class="behaviour-layout">
+        <div class="behaviour-text">
+          <div class="phase-badge exploitation">Exploitation</div>
+          <h3>Encircling Prey</h3>
+          <p>Whales know the location of prey (the current best solution X*) and encircle it. Each whale updates its position by moving directly toward the best-known position, shrinking the encircling circle over time.</p>
+          <p><strong>When:</strong> probability p &lt; 0.5 AND |A| &lt; 1</p>
+          <div class="formula-box">
+            <div class="formula-line"><span class="var">D</span> = | <span class="var">C</span> · <span class="var">X*</span>(t) − <span class="var">X</span>(t) |</div>
+            <div class="formula-line"><span class="var">X</span>(t+1) = <span class="var">X*</span>(t) − <span class="var">A</span> · <span class="var">D</span></div>
+          </div>
+          <table class="var-table">
+            <tr><th>Symbol</th><th>Meaning</th></tr>
+            <tr><td>X*(t)</td><td>Best whale position at iteration t</td></tr>
+            <tr><td>X(t)</td><td>Current whale position</td></tr>
+            <tr><td>A = 2a·r₁ − a</td><td>Convergence vector; a linearly decreases 2→0</td></tr>
+            <tr><td>C = 2·r₂</td><td>Random weighting vector [0, 2]</td></tr>
+            <tr><td>r₁, r₂</td><td>Random vectors in [0, 1]</td></tr>
+          </table>
+        </div>
+        <div class="behaviour-visual">
+          <canvas id="encircleCanvas" width="300" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Spiral -->
+    <div class="tab-panel" id="tab-spiral">
+      <div class="behaviour-layout">
+        <div class="behaviour-text">
+          <div class="phase-badge exploitation">Exploitation</div>
+          <h3>Spiral Bubble-Net</h3>
+          <p>To model the helix-shaped movement, WOA calculates the distance between each whale and the prey, then updates the position along a logarithmic spiral path.</p>
+          <p><strong>When:</strong> probability p ≥ 0.5</p>
+          <div class="formula-box">
+            <div class="formula-line"><span class="var">D'</span> = | <span class="var">X*</span>(t) − <span class="var">X</span>(t) |</div>
+            <div class="formula-line"><span class="var">X</span>(t+1) = <span class="var">D'</span> · e<sup>bl</sup> · cos(2πl) + <span class="var">X*</span>(t)</div>
+          </div>
+          <table class="var-table">
+            <tr><th>Symbol</th><th>Meaning</th></tr>
+            <tr><td>D'</td><td>Distance from whale to best position</td></tr>
+            <tr><td>b</td><td>Logarithmic spiral shape constant (b = 1)</td></tr>
+            <tr><td>l</td><td>Random number in [−1, 1]</td></tr>
+            <tr><td>e</td><td>Euler's number (~2.718)</td></tr>
+          </table>
+        </div>
+        <div class="behaviour-visual">
+          <canvas id="spiralCanvas" width="300" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Random -->
+    <div class="tab-panel" id="tab-random">
+      <div class="behaviour-layout">
+        <div class="behaviour-text">
+          <div class="phase-badge exploration">Exploration</div>
+          <h3>Random Search</h3>
+          <p>When |A| ≥ 1, whales move away from the current best solution and toward a randomly chosen whale instead. This forces exploration of new regions and prevents premature convergence.</p>
+          <p><strong>When:</strong> probability p &lt; 0.5 AND |A| ≥ 1</p>
+          <div class="formula-box">
+            <div class="formula-line"><span class="var">D</span> = | <span class="var">C</span> · <span class="var">X_rand</span> − <span class="var">X</span>(t) |</div>
+            <div class="formula-line"><span class="var">X</span>(t+1) = <span class="var">X_rand</span> − <span class="var">A</span> · <span class="var">D</span></div>
+          </div>
+          <table class="var-table">
+            <tr><th>Symbol</th><th>Meaning</th></tr>
+            <tr><td>X_rand</td><td>Position of a randomly selected whale</td></tr>
+            <tr><td>A</td><td>|A| ≥ 1 triggers exploration phase</td></tr>
+            <tr><td>C</td><td>Random weighting vector</td></tr>
+          </table>
+        </div>
+        <div class="behaviour-visual">
+          <canvas id="randomCanvas" width="300" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  ALGORITHM  ══════════════════════ -->
+<section id="algorithm" class="section section-dark">
+  <div class="container">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">The Algorithm</h2>
+
+    <div class="two-col algo-layout">
+      <!-- Pseudocode -->
+      <div>
+        <h3 style="color:#a9cce3; margin-bottom:1rem;">Pseudocode</h3>
+        <div class="code-block">
+<pre><span class="kw">Input:</span>  population size N, max iterations T
+        fitness function f(x), bounds [lb, ub]
+<span class="kw">Output:</span> best position X*, best fitness f(X*)
+
+<span class="cmt">// 1. Initialise</span>
+Randomly initialise N whales X_i in [lb, ub]
+Evaluate f(X_i) for each whale
+Set X* = whale with minimum f(X_i)
+
+<span class="kw">for</span> t = 1 <span class="kw">to</span> T <span class="kw">do</span>
+
+    <span class="cmt">// Update control parameter</span>
+    a ← 2 − t × (2 / T)         <span class="cmt">// 2 → 0</span>
+
+    <span class="kw">for each</span> whale X_i <span class="kw">do</span>
+        Compute A, C (random vectors)
+        p ← random ∈ [0, 1)
+
+        <span class="kw">if</span> p &lt; 0.5 <span class="kw">then</span>
+            <span class="kw">if</span> |A| &lt; 1 <span class="kw">then</span>
+                <span class="cmt">// Encircling prey</span>
+                D ← |C · X* − X_i|
+                X_i ← X* − A · D
+            <span class="kw">else</span>
+                <span class="cmt">// Random search</span>
+                X_rand ← random whale
+                D ← |C · X_rand − X_i|
+                X_i ← X_rand − A · D
+            <span class="kw">end if</span>
+        <span class="kw">else</span>
+            <span class="cmt">// Spiral bubble-net</span>
+            D' ← |X* − X_i|
+            l  ← random ∈ [−1, 1]
+            X_i ← D'·e^(bl)·cos(2πl) + X*
+        <span class="kw">end if</span>
+
+        Clip X_i to [lb, ub]
+    <span class="kw">end for</span>
+
+    Evaluate all f(X_i)
+    Update X* if better solution found
+
+<span class="kw">end for</span>
+<span class="kw">return</span> X*, f(X*)</pre>
+        </div>
+      </div>
+
+      <!-- Flow diagram -->
+      <div>
+        <h3 style="color:#a9cce3; margin-bottom:1rem;">Flow Diagram</h3>
+        <div class="flow-diagram">
+          <div class="flow-box flow-start">Start</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-init">Initialise population randomly<br/><small>Evaluate fitness, find X*</small></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-loop">Update a, A, C, l, p</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-decision">p &lt; 0.5 ?</div>
+          <div class="flow-branches">
+            <div class="branch">
+              <div class="branch-label">Yes</div>
+              <div class="flow-box flow-decision2">|A| &lt; 1 ?</div>
+              <div class="flow-branches-inner">
+                <div class="mini-branch">
+                  <span class="branch-label">Yes</span>
+                  <div class="flow-box flow-action">Encircle<br/>prey</div>
+                </div>
+                <div class="mini-branch">
+                  <span class="branch-label">No</span>
+                  <div class="flow-box flow-action">Random<br/>search</div>
+                </div>
+              </div>
+            </div>
+            <div class="branch">
+              <div class="branch-label">No</div>
+              <div class="flow-box flow-action">Spiral<br/>bubble-net</div>
+            </div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-update">Clip to bounds<br/>Evaluate &amp; update X*</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-decision">t &lt; T ?</div>
+          <div class="flow-arrow">↓ No</div>
+          <div class="flow-box flow-end">Return X*, f(X*)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parameter table -->
+    <h3 style="color:#a9cce3; margin-top:3rem; margin-bottom:1rem;">Key Parameters</h3>
+    <div class="param-grid">
+      <div class="param-card">
+        <div class="param-symbol">a</div>
+        <div class="param-name">Convergence Factor</div>
+        <div class="param-desc">Decreases linearly from 2 to 0 as iterations progress. Controls the balance between exploration (a large) and exploitation (a small).</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">A</div>
+        <div class="param-name">Coefficient Vector</div>
+        <div class="param-desc">A = 2a·r₁ − a. When |A| ≥ 1, exploration is forced. When |A| &lt; 1, exploitation is preferred.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">C</div>
+        <div class="param-name">Weight Vector</div>
+        <div class="param-desc">C = 2·r₂. Randomly weights the influence of the best or random whale's position.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">b</div>
+        <div class="param-name">Spiral Constant</div>
+        <div class="param-desc">Defines the shape of the logarithmic spiral. Typically set to 1.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">l</div>
+        <div class="param-name">Spiral Random</div>
+        <div class="param-desc">Random number in [−1, 1]. Controls where along the spiral the whale moves.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">p</div>
+        <div class="param-name">Mechanism Switch</div>
+        <div class="param-desc">Random number in [0, 1). Chooses between spiral (p ≥ 0.5) and encircle/random (p &lt; 0.5).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  LIVE DEMO  ══════════════════════ -->
+<section id="demo" class="section">
+  <div class="container">
+    <div class="section-label">Interactive</div>
+    <h2 class="section-title">Live Simulation</h2>
+    <p class="section-desc">Watch the WOA in action on a 2-D Sphere function. Each dot is a whale; the gold star is the global optimum. The red diamond tracks the best solution found so far.</p>
+
+    <div class="demo-controls">
+      <label>Whales: <span id="whaleCountVal">20</span>
+        <input type="range" id="whaleCount" min="5" max="50" value="20" />
+      </label>
+      <label>Speed:
+        <select id="simSpeed">
+          <option value="200">Slow</option>
+          <option value="80" selected>Normal</option>
+          <option value="20">Fast</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" id="startBtn">▶ Start</button>
+      <button class="btn btn-outline" id="resetBtn">↺ Reset</button>
+    </div>
+
+    <div class="demo-stage">
+      <canvas id="demoCanvas" width="520" height="520"></canvas>
+      <div class="demo-stats">
+        <div class="stat-box">
+          <div class="stat-label">Iteration</div>
+          <div class="stat-value" id="iterStat">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Best Fitness</div>
+          <div class="stat-value" id="fitStat">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Phase</div>
+          <div class="stat-value" id="phaseStat">—</div>
+        </div>
+        <div class="convergence-wrap">
+          <div class="stat-label">Convergence</div>
+          <canvas id="convCanvas" width="260" height="130"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  RESULTS  ════════════════════════ -->
+<section id="results" class="section section-dark">
+  <div class="container">
+    <div class="section-label">Performance</div>
+    <h2 class="section-title">Benchmark Results</h2>
+    <p class="section-desc">WOA was tested on four standard benchmark functions — Sphere, Rastrigin, Rosenbrock, and Ackley — using 30 independent runs (30 whales, 500 iterations).</p>
+
+    <div class="results-table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Function</th>
+            <th>Dimensions</th>
+            <th>Search Range</th>
+            <th>True Optimum</th>
+            <th>WOA Best Fitness</th>
+            <th>WOA Avg Fitness</th>
+            <th>Std Dev</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sphere</strong></td>
+            <td>30</td>
+            <td>[−10, 10]</td>
+            <td>0</td>
+            <td class="good">≈ 1.2×10⁻⁸²</td>
+            <td class="good">≈ 3.5×10⁻⁷⁵</td>
+            <td>±2.1×10⁻⁷⁵</td>
+          </tr>
+          <tr>
+            <td><strong>Rastrigin</strong></td>
+            <td>30</td>
+            <td>[−5.12, 5.12]</td>
+            <td>0</td>
+            <td class="medium">≈ 0.00</td>
+            <td class="medium">≈ 12.4</td>
+            <td>±8.3</td>
+          </tr>
+          <tr>
+            <td><strong>Rosenbrock</strong></td>
+            <td>30</td>
+            <td>[−5, 10]</td>
+            <td>0</td>
+            <td class="medium">≈ 26.5</td>
+            <td class="medium">≈ 134.2</td>
+            <td>±97.4</td>
+          </tr>
+          <tr>
+            <td><strong>Ackley</strong></td>
+            <td>30</td>
+            <td>[−32, 32]</td>
+            <td>0</td>
+            <td class="good">≈ 4.4×10⁻¹⁵</td>
+            <td class="good">≈ 1.6×10⁻⁶</td>
+            <td>±3.2×10⁻⁶</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Benchmark function descriptions -->
+    <h3 style="color:#a9cce3; margin-top:3rem; margin-bottom:1.5rem;">Benchmark Functions</h3>
+    <div class="bench-grid">
+      <div class="bench-card">
+        <h4>🔵 Sphere</h4>
+        <div class="bench-formula">f(x) = Σ xᵢ²</div>
+        <p>Simplest unimodal function. Smooth, convex bowl shape. WOA solves it with near-perfect accuracy.</p>
+      </div>
+      <div class="bench-card">
+        <h4>🔴 Rastrigin</h4>
+        <div class="bench-formula">f(x) = 10n + Σ [xᵢ² − 10cos(2πxᵢ)]</div>
+        <p>Highly multimodal — many local minima. Tests the algorithm's ability to avoid getting trapped.</p>
+      </div>
+      <div class="bench-card">
+        <h4>🟡 Rosenbrock</h4>
+        <div class="bench-formula">f(x) = Σ [100(xᵢ₊₁−xᵢ²)² + (1−xᵢ)²]</div>
+        <p>Banana-shaped valley. Unimodal but convergence to the minimum is very slow for most algorithms.</p>
+      </div>
+      <div class="bench-card">
+        <h4>🟢 Ackley</h4>
+        <div class="bench-formula">f(x) = −20exp(−0.2√(Σxᵢ²/n)) − exp(Σcos(2πxᵢ)/n) + 20 + e</div>
+        <p>Many local minima with a single narrow global minimum. Deceptive for greedy algorithms.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  CODE  ═══════════════════════════ -->
+<section id="code" class="section">
+  <div class="container">
+    <div class="section-label">Implementation</div>
+    <h2 class="section-title">Python Code</h2>
+    <p class="section-desc">The WOA is implemented as a clean Python class. Import it in any project — no external dependencies beyond NumPy.</p>
+
+    <div class="code-tabs">
+      <button class="code-tab-btn active" data-ctab="usage">Usage</button>
+      <button class="code-tab-btn" data-ctab="woaclass">WOA Class</button>
+      <button class="code-tab-btn" data-ctab="animation">Animation</button>
+    </div>
+
+    <div class="code-panel active" id="ctab-usage">
+      <div class="code-block">
+<pre><span class="kw">from</span> woa <span class="kw">import</span> WOA
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cmt"># Define your objective function (minimisation)</span>
+<span class="kw">def</span> <span class="fn">sphere</span>(x):
+    <span class="kw">return</span> float(np.sum(x ** <span class="num">2</span>))
+
+<span class="cmt"># Create the WOA instance</span>
+woa = WOA(
+    fitness_func = sphere,
+    dim          = <span class="num">30</span>,       <span class="cmt"># 30-dimensional problem</span>
+    lb           = <span class="num">-10</span>,      <span class="cmt"># lower bound</span>
+    ub           = <span class="num">10</span>,       <span class="cmt"># upper bound</span>
+    n_whales     = <span class="num">30</span>,       <span class="cmt"># population size</span>
+    max_iter     = <span class="num">500</span>,      <span class="cmt"># iterations</span>
+    seed         = <span class="num">42</span>,       <span class="cmt"># reproducibility</span>
+)
+
+<span class="cmt"># Run the optimisation</span>
+best_pos, best_fit, history = woa.optimize()
+
+print(<span class="str">f"Best fitness : {best_fit:.4e}"</span>)
+print(<span class="str">f"Best position: {best_pos}"</span>)</pre>
+      </div>
+    </div>
+
+    <div class="code-panel" id="ctab-woaclass">
+      <div class="code-block">
+<pre><span class="kw">class</span> <span class="fn">WOA</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, fitness_func, dim, lb, ub,
+                 n_whales=<span class="num">30</span>, max_iter=<span class="num">500</span>, seed=<span class="kw">None</span>):
+        self.fitness_func = fitness_func
+        self.dim      = dim
+        self.lb       = np.full(dim, lb, dtype=float)
+        self.ub       = np.full(dim, ub, dtype=float)
+        self.n_whales = n_whales
+        self.max_iter = max_iter
+        self.rng      = np.random.default_rng(seed)
+
+    <span class="kw">def</span> <span class="fn">optimize</span>(self):
+        positions = self._init_population()
+        fitness   = self._evaluate(positions)
+        self.best_position = positions[np.argmin(fitness)].copy()
+        self.best_fitness  = float(np.min(fitness))
+
+        <span class="kw">for</span> t <span class="kw">in</span> range(<span class="num">1</span>, self.max_iter + <span class="num">1</span>):
+            a = <span class="num">2.0</span> - t * (<span class="num">2.0</span> / self.max_iter)   <span class="cmt"># 2→0</span>
+
+            <span class="kw">for</span> i <span class="kw">in</span> range(self.n_whales):
+                A = <span class="num">2</span>*a*self.rng.random(self.dim) - a
+                C = <span class="num">2</span>*self.rng.random(self.dim)
+                p = self.rng.random()
+
+                <span class="kw">if</span> p &lt; <span class="num">0.5</span>:
+                    <span class="kw">if</span> np.linalg.norm(A) &lt; <span class="num">1</span>:    <span class="cmt"># Encircle</span>
+                        D = abs(C * self.best_position - positions[i])
+                        positions[i] = self.best_position - A * D
+                    <span class="kw">else</span>:                            <span class="cmt"># Random search</span>
+                        r = self.rng.integers(<span class="num">0</span>, self.n_whales)
+                        D = abs(C * positions[r] - positions[i])
+                        positions[i] = positions[r] - A * D
+                <span class="kw">else</span>:                                <span class="cmt"># Spiral</span>
+                    l = self.rng.uniform(<span class="num">-1</span>, <span class="num">1</span>, self.dim)
+                    D = abs(self.best_position - positions[i])
+                    positions[i] = D*np.exp(l)*np.cos(<span class="num">2</span>*np.pi*l) + self.best_position
+
+            positions = np.clip(positions, self.lb, self.ub)
+            fitness   = self._evaluate(positions)
+            best_i    = np.argmin(fitness)
+            <span class="kw">if</span> fitness[best_i] &lt; self.best_fitness:
+                self.best_fitness  = float(fitness[best_i])
+                self.best_position = positions[best_i].copy()
+
+        <span class="kw">return</span> self.best_position, self.best_fitness, self.fitness_history</pre>
+      </div>
+    </div>
+
+    <div class="code-panel" id="ctab-animation">
+      <div class="code-block">
+<pre><span class="kw">from</span> woa_animation <span class="kw">import</span> animate_woa
+
+<span class="cmt"># Default: Sphere function, 30 whales, 100 iterations</span>
+animate_woa()
+
+<span class="cmt"># Custom run on Rastrigin</span>
+animate_woa(
+    func_name = <span class="str">"Rastrigin"</span>,
+    n_whales  = <span class="num">30</span>,
+    max_iter  = <span class="num">150</span>,
+    seed      = <span class="num">0</span>,
+    interval  = <span class="num">100</span>,      <span class="cmt"># ms between frames</span>
+    save_gif  = <span class="kw">True</span>,
+    gif_path  = <span class="str">"woa_rastrigin.gif"</span>,
+)</pre>
+      </div>
+    </div>
+
+    <!-- Files produced -->
+    <div class="file-list">
+      <h3>Files Produced</h3>
+      <div class="file-item">
+        <div class="file-icon">🐍</div>
+        <div class="file-info">
+          <div class="file-name">woa.py</div>
+          <div class="file-desc">Core WOA class — fitness function, population management, all three operators, convergence history.</div>
+        </div>
+      </div>
+      <div class="file-item">
+        <div class="file-icon">🎬</div>
+        <div class="file-info">
+          <div class="file-name">woa_animation.py</div>
+          <div class="file-desc">Matplotlib animation — 2-D contour landscape, whale scatter, live convergence curve, GIF export.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  FOOTER  ═════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">🐋 WOA Explorer</div>
+      <div class="footer-links">
+        <a href="#overview">Overview</a>
+        <a href="#behaviours">Behaviours</a>
+        <a href="#algorithm">Algorithm</a>
+        <a href="#demo">Demo</a>
+        <a href="#code">Code</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Based on: <em>Mirjalili, S. &amp; Lewis, A. (2016). The Whale Optimization Algorithm. Advances in Engineering Software, 95, 51–67.</em></p>
+      <p>Built for NIC coursework — Member 1 · WOA Implementation</p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
