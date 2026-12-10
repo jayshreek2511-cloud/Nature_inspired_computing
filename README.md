@@ -97,3 +97,48 @@ It uses four groups:
 4. **Omega** – Remaining wolves that follow the leaders.
 
 The wolves update their positions based on Alpha, Beta and Delta to find the optimal solution.
+
+### Usage
+
+Run the GWO algorithm using:
+
+```python
+from gwo import GWO
+import numpy as np
+
+def sphere(x):
+    return float(np.sum(x ** 2))
+
+gwo = GWO(
+    fitness_func=sphere,
+    dim=30,
+    lb=-10,
+    ub=10,
+    n_wolves=30,
+    max_iter=100,
+    seed=42
+)
+
+best_pos, best_fit, history = gwo.optimize()
+
+print("Best fitness:", best_fit)
+
+### Animation
+
+To generate and view the GWO animation, run:
+
+```bash
+python gwo_animation.py
+```
+
+The animation visualizes the movement of wolves towards the optimal solution, highlighting the Alpha, Beta and Delta leaders along with the convergence curve.
+
+The generated animation is saved as `gwo_animation.gif`.
+
+### Requirements
+
+Install the required Python libraries:
+
+```bash
+pip install numpy matplotlib
+```
