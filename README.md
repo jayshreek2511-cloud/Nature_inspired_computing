@@ -72,3 +72,28 @@ Install with:
 ```bash
 pip install numpy matplotlib Pillow streamlit
 ```
+---
+
+## Member 2 – GWO Implementation
+
+### Files
+
+| File | Description |
+|---|---|
+| `gwo.py` | Complete Grey Wolf Optimizer algorithm |
+| `gwo_animation.py` | Animated visualisation of wolf movement (Matplotlib + GIF export) |
+| `gwo_animation.gif` | Generated GWO animation |
+| `test_gwo.py` | Testing the GWO algorithm |
+
+### Algorithm
+
+The Grey Wolf Optimizer (GWO) is inspired by the leadership hierarchy and hunting behaviour of grey wolves.
+
+It uses four groups:
+
+1. **Alpha** – Best solution.
+2. **Beta** – Second-best solution.
+3. **Delta** – Third-best solution.
+4. **Omega** – Remaining wolves that follow the leaders.
+
+The wolves update their positions based on Alpha, Beta and Delta to find the optimal solution.
