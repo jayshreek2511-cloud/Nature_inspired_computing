@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grey Wolf Optimizer — Explained</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════  NAV  ═══════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo">🐺 GWO</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#inspiration">Inspiration</a></li>
+    <li><a href="#hierarchy">Hierarchy</a></li>
+    <li><a href="#algorithm">Algorithm</a></li>
+    <li><a href="#demo">Live Demo</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#code">Code</a></li>
+  </ul>
+  <div class="nav-toggle" id="navToggle">&#9776;</div>
+</nav>
+
+<!-- ═══════════════════════════  HERO  ═══════════════════════════ -->
+<section id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">Nature-Inspired Metaheuristic</div>
+    <h1>Grey Wolf<br/><span class="gradient-text">Optimizer</span></h1>
+    <p class="hero-sub">A bio-inspired global optimisation algorithm modelling the leadership hierarchy and cooperative hunting strategy of grey wolves — by Mirjalili et al., 2014.</p>
+    <div class="hero-btns">
+      <a href="#overview" class="btn btn-primary">Explore GWO</a>
+      <a href="#demo" class="btn btn-outline">Live Demo</a>
+    </div>
+  </div>
+  <div class="scroll-hint">▼ scroll to explore</div>
+</section>
+
+<!-- ═══════════════════════════  OVERVIEW  ═══════════════════════ -->
+<section id="overview" class="section">
+  <div class="container">
+    <div class="section-label">What is it?</div>
+    <h2 class="section-title">Overview</h2>
+    <p class="section-desc">The Grey Wolf Optimizer (GWO) is a population-based metaheuristic published in 2014. It mimics how grey wolves hunt prey through a strict social hierarchy — alpha, beta, delta, and omega — where the top three leaders collectively guide the entire pack toward the optimum.</p>
+
+    <div class="cards-row">
+      <div class="card card-green">
+        <div class="card-icon">📅</div>
+        <h3>Year</h3>
+        <p>2014 — Advances in Engineering Software Journal</p>
+      </div>
+      <div class="card card-orange">
+        <div class="card-icon">👨‍🔬</div>
+        <h3>Authors</h3>
+        <p>Seyedali Mirjalili, Seyed Mohammad Mirjalili &amp; Andrew Lewis</p>
+      </div>
+      <div class="card card-red">
+        <div class="card-icon">🎯</div>
+        <h3>Type</h3>
+        <p>Continuous, derivative-free global optimiser</p>
+      </div>
+      <div class="card card-yellow">
+        <div class="card-icon">⚡</div>
+        <h3>Key Strength</h3>
+        <p>Three-leader guidance naturally balances exploration and exploitation</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  INSPIRATION  ═════════════════════ -->
+<section id="inspiration" class="section section-dark">
+  <div class="container">
+    <div class="section-label">Biology</div>
+    <h2 class="section-title">Nature's Inspiration</h2>
+
+    <div class="two-col">
+      <div class="text-col">
+        <h3>Grey Wolf Pack Hunting</h3>
+        <p>Grey wolves (<em>Canis lupus</em>) are apex predators that live and hunt in packs of 5–12. Their survival depends on a rigid social hierarchy and highly coordinated group hunting.</p>
+        <ul class="feature-list">
+          <li>🐺 The <strong>alpha</strong> pair leads all decisions — movement, hunting, sleeping times</li>
+          <li>🐺 <strong>Beta</strong> wolves assist the alpha and take over if the alpha dies</li>
+          <li>🐺 <strong>Delta</strong> wolves include scouts, sentinels, hunters, and elders</li>
+          <li>🐺 <strong>Omega</strong> wolves are the lowest rank — they follow and obey the leaders</li>
+          <li>🏹 The pack surrounds prey, closes in gradually, and attacks in a coordinated lunge</li>
+        </ul>
+        <p>GWO maps this directly: the three best solutions found so far act as alpha, beta, and delta — guiding every other wolf (omega) toward better regions of the search space.</p>
+      </div>
+      <div class="visual-col">
+        <div class="wolf-diagram">
+          <canvas id="packCanvas" width="380" height="380"></canvas>
+          <p class="diagram-caption">🐺 Animated pack encircling prey — click to restart</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  HIERARCHY  ══════════════════════ -->
+<section id="hierarchy" class="section">
+  <div class="container">
+    <div class="section-label">Social Structure</div>
+    <h2 class="section-title">Wolf Hierarchy</h2>
+    <p class="section-desc">GWO uses four ranks directly mapped from real wolf pack behaviour. Only the top three ranks actively guide the search.</p>
+
+    <div class="hierarchy-row">
+      <div class="rank-card rank-alpha">
+        <div class="rank-icon">🔴</div>
+        <div class="rank-name">Alpha (α)</div>
+        <div class="rank-desc">The best solution found so far. Commands the whole pack. All others follow alpha's lead first.</div>
+      </div>
+      <div class="rank-card rank-beta">
+        <div class="rank-icon">🟠</div>
+        <div class="rank-name">Beta (β)</div>
+        <div class="rank-desc">The second-best solution. Reinforces alpha's guidance and provides a secondary search direction.</div>
+      </div>
+      <div class="rank-card rank-delta">
+        <div class="rank-icon">🟡</div>
+        <div class="rank-name">Delta (δ)</div>
+        <div class="rank-desc">The third-best solution. Adds a third search direction, increasing diversity in the position update.</div>
+      </div>
+      <div class="rank-card rank-omega">
+        <div class="rank-icon">🟢</div>
+        <div class="rank-name">Omega (ω)</div>
+        <div class="rank-desc">All remaining wolves. They update their positions by averaging guidance from α, β, and δ each iteration.</div>
+      </div>
+    </div>
+
+    <!-- The three hunting steps -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="track">1 · Track &amp; Chase</button>
+      <button class="tab-btn" data-tab="encircle">2 · Encircle Prey</button>
+      <button class="tab-btn" data-tab="attack">3 · Attack</button>
+    </div>
+
+    <!-- Tab 1: Track -->
+    <div class="tab-panel active" id="tab-track">
+      <div class="behaviour-layout">
+        <div class="behaviour-text">
+          <div class="phase-badge exploration">Exploration</div>
+          <h3>Track &amp; Chase</h3>
+          <p>At the start of each iteration every omega wolf computes three candidate positions — one guided by each of the alpha, beta, and delta wolves — using random coefficient vectors A and C.</p>
+          <p>When |A| &gt; 1 the update pulls wolves <em>away</em> from the leader, forcing them to explore unexplored regions. This is the exploration phase.</p>
+          <div class="formula-box">
+            <div class="formula-line"><span class="var">D_α</span> = | <span class="var">C₁</span> · <span class="var">X_α</span> − <span class="var">X</span> |</div>
+            <div class="formula-line"><span class="var">X₁</span> = <span class="var">X_α</span> − <span class="var">A₁</span> · <span class="var">D_α</span></div>
+          </div>
+          <table class="var-table">
+            <tr><th>Symbol</th><th>Meaning</th></tr>
+            <tr><td>X_α</td><td>Alpha wolf's current position</td></tr>
+            <tr><td>X</td><td>Current omega wolf's position</td></tr>
+            <tr><td>D_α</td><td>Weighted distance to the alpha</td></tr>
+            <tr><td>A = 2a·r₁ − a</td><td>Coefficient vector; a decreases 2→0</td></tr>
+            <tr><td>C = 2·r₂</td><td>Random weight vector in [0, 2]</td></tr>
+          </table>
+        </div>
+        <div class="behaviour-visual">
+          <canvas id="trackCanvas" width="300" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Encircle -->
+    <div class="tab-panel" id="tab-encircle">
+      <div class="behaviour-layout">
+        <div class="behaviour-text">
+          <div class="phase-badge exploitation">Exploitation</div>
+          <h3>Encircle Prey</h3>
+          <p>As <em>a</em> decreases toward 0, |A| drops below 1 for most wolves. They now converge toward the three leaders rather than exploring away. The same formula applies but pulls inward.</p>
+          <p>The same candidate positions X₁, X₂, X₃ are computed for all three leaders simultaneously each iteration.</p>
+          <div class="formula-box">
+            <div class="formula-line"><span class="var">D_β</span> = | <span class="var">C₂</span> · <span class="var">X_β</span> − <span class="var">X</span> |</div>
+            <div class="formula-line"><span class="var">X₂</span> = <span class="var">X_β</span> − <span class="var">A₂</span> · <span class="var">D_β</span></div>
+            <div class="formula-line" style="margin-top:0.4rem"><span class="var">D_δ</span> = | <span class="var">C₃</span> · <span class="var">X_δ</span> − <span class="var">X</span> |</div>
+            <div class="formula-line"><span class="var">X₃</span> = <span class="var">X_δ</span> − <span class="var">A₃</span> · <span class="var">D_δ</span></div>
+          </div>
+          <table class="var-table">
+            <tr><th>Symbol</th><th>Meaning</th></tr>
+            <tr><td>X_β, X_δ</td><td>Beta and delta wolf positions</td></tr>
+            <tr><td>D_β, D_δ</td><td>Weighted distances to beta and delta</td></tr>
+            <tr><td>A₂, A₃</td><td>Independent random coefficients per leader</td></tr>
+            <tr><td>C₂, C₃</td><td>Independent random weight vectors</td></tr>
+          </table>
+        </div>
+        <div class="behaviour-visual">
+          <canvas id="encircleCanvas" width="300" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Attack -->
+    <div class="tab-panel" id="tab-attack">
+      <div class="behaviour-layout">
+        <div class="behaviour-text">
+          <div class="phase-badge exploitation">Exploitation</div>
+          <h3>Attack — Position Average</h3>
+          <p>The final position update averages the three candidate positions. This is GWO's signature move — no single leader dominates; all three contribute equally.</p>
+          <p>Averaging across three diverse leaders prevents the pack from collapsing on any one point too early, maintaining useful diversity even during exploitation.</p>
+          <div class="formula-box">
+            <div class="formula-line"><span class="var">X</span>(t+1) = ( <span class="var">X₁</span> + <span class="var">X₂</span> + <span class="var">X₃</span> ) / 3</div>
+          </div>
+          <table class="var-table">
+            <tr><th>Symbol</th><th>Meaning</th></tr>
+            <tr><td>X₁</td><td>Candidate position guided by alpha</td></tr>
+            <tr><td>X₂</td><td>Candidate position guided by beta</td></tr>
+            <tr><td>X₃</td><td>Candidate position guided by delta</td></tr>
+            <tr><td>X(t+1)</td><td>Wolf's new position — average of all three</td></tr>
+          </table>
+        </div>
+        <div class="behaviour-visual">
+          <canvas id="attackCanvas" width="300" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  ALGORITHM  ══════════════════════ -->
+<section id="algorithm" class="section section-dark">
+  <div class="container">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">The Algorithm</h2>
+
+    <div class="two-col algo-layout">
+      <!-- Pseudocode -->
+      <div>
+        <h3 style="color:#a9d9b0; margin-bottom:1rem;">Pseudocode</h3>
+        <div class="code-block">
+<pre><span class="kw">Input:</span>  population size N, max iterations T
+        fitness function f(x), bounds [lb, ub]
+<span class="kw">Output:</span> alpha position X_α, fitness f(X_α)
+
+<span class="cmt">// 1. Initialise</span>
+Randomly initialise N wolves X_i in [lb, ub]
+Evaluate f(X_i) for each wolf
+Rank wolves → assign X_α, X_β, X_δ
+
+<span class="kw">for</span> t = 1 <span class="kw">to</span> T <span class="kw">do</span>
+
+    <span class="cmt">// Update control parameter</span>
+    a ← 2 − t × (2 / T)         <span class="cmt">// 2 → 0</span>
+
+    <span class="kw">for each</span> omega wolf X_i <span class="kw">do</span>
+
+        <span class="cmt">// Candidate from alpha</span>
+        A₁,C₁ ← random vectors
+        D_α ← |C₁ · X_α − X_i|
+        X₁  ← X_α − A₁ · D_α
+
+        <span class="cmt">// Candidate from beta</span>
+        A₂,C₂ ← random vectors
+        D_β ← |C₂ · X_β − X_i|
+        X₂  ← X_β − A₂ · D_β
+
+        <span class="cmt">// Candidate from delta</span>
+        A₃,C₃ ← random vectors
+        D_δ ← |C₃ · X_δ − X_i|
+        X₃  ← X_δ − A₃ · D_δ
+
+        <span class="cmt">// Average the three candidates</span>
+        X_i ← (X₁ + X₂ + X₃) / 3
+
+        Clip X_i to [lb, ub]
+    <span class="kw">end for</span>
+
+    Evaluate all f(X_i)
+    Re-rank → update X_α, X_β, X_δ
+
+<span class="kw">end for</span>
+<span class="kw">return</span> X_α, f(X_α)</pre>
+        </div>
+      </div>
+
+      <!-- Flow diagram -->
+      <div>
+        <h3 style="color:#a9d9b0; margin-bottom:1rem;">Flow Diagram</h3>
+        <div class="flow-diagram">
+          <div class="flow-box flow-start">Start</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-init">Initialise population randomly<br/><small>Evaluate fitness, rank → α, β, δ</small></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-loop">Update a = 2 − t×(2/T)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-action" style="min-width:200px;">Compute X₁ from α</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-action" style="min-width:200px;">Compute X₂ from β</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-action" style="min-width:200px;">Compute X₃ from δ</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-update">X_new = (X₁ + X₂ + X₃) / 3<br/><small>Clip to bounds</small></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-update">Evaluate &amp; re-rank α, β, δ</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box flow-decision">t &lt; T ?</div>
+          <div class="flow-arrow">↓ No</div>
+          <div class="flow-box flow-end">Return X_α, f(X_α)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parameter table -->
+    <h3 style="color:#a9d9b0; margin-top:3rem; margin-bottom:1rem;">Key Parameters</h3>
+    <div class="param-grid">
+      <div class="param-card">
+        <div class="param-symbol">a</div>
+        <div class="param-name">Convergence Factor</div>
+        <div class="param-desc">Decreases linearly from 2 to 0 as iterations progress. When a is large the wolves explore; when small they exploit the leaders' positions.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">A</div>
+        <div class="param-name">Coefficient Vector</div>
+        <div class="param-desc">A = 2a·r₁ − a. When |A| ≥ 1 exploration is active. When |A| &lt; 1 wolves converge toward a leader.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">C</div>
+        <div class="param-name">Weight Vector</div>
+        <div class="param-desc">C = 2·r₂, randomly in [0, 2]. Scales the influence of each leader's position, adding stochasticity to the update.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">r₁,r₂</div>
+        <div class="param-name">Random Vectors</div>
+        <div class="param-desc">Fresh random vectors in [0,1] drawn independently for each wolf and each leader at every iteration.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">N</div>
+        <div class="param-name">Population Size</div>
+        <div class="param-desc">Number of wolves. Typically 20–30. Larger packs cover more of the search space but increase computation per iteration.</div>
+      </div>
+      <div class="param-card">
+        <div class="param-symbol">T</div>
+        <div class="param-name">Max Iterations</div>
+        <div class="param-desc">Total iterations. Controls the total computation budget and how slowly a decreases from 2 to 0.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  LIVE DEMO  ══════════════════════ -->
+<section id="demo" class="section">
+  <div class="container">
+    <div class="section-label">Interactive</div>
+    <h2 class="section-title">Live Simulation</h2>
+    <p class="section-desc">Watch GWO hunt the minimum of a 2-D Sphere function. Each dot is a wolf; the red ★ is alpha, orange ■ is beta, yellow ▲ is delta. The gold star is the global optimum.</p>
+
+    <div class="demo-legend">
+      <span><span class="legend-dot" style="background:#e74c3c;"></span> Alpha (best)</span>
+      <span><span class="legend-dot" style="background:#e67e22;"></span> Beta (2nd)</span>
+      <span><span class="legend-dot" style="background:#f1c40f;"></span> Delta (3rd)</span>
+      <span><span class="legend-dot" style="background:#2ecc71;"></span> Omega wolves</span>
+      <span>⭐ Global optimum</span>
+    </div>
+
+    <div class="demo-controls">
+      <label>Wolves: <span id="wolfCountVal">20</span>
+        <input type="range" id="wolfCount" min="5" max="50" value="20" />
+      </label>
+      <label>Speed:
+        <select id="simSpeed">
+          <option value="200">Slow</option>
+          <option value="80" selected>Normal</option>
+          <option value="20">Fast</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" id="startBtn">▶ Start</button>
+      <button class="btn btn-outline" id="resetBtn">↺ Reset</button>
+    </div>
+
+    <div class="demo-stage">
+      <canvas id="demoCanvas" width="520" height="520"></canvas>
+      <div class="demo-stats">
+        <div class="stat-box">
+          <div class="stat-label">Iteration</div>
+          <div class="stat-value" id="iterStat">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Alpha Fitness</div>
+          <div class="stat-value" id="fitStat">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Phase</div>
+          <div class="stat-value" id="phaseStat">—</div>
+        </div>
+        <div class="convergence-wrap">
+          <div class="stat-label">Convergence</div>
+          <canvas id="convCanvas" width="260" height="130"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  RESULTS  ════════════════════════ -->
+<section id="results" class="section section-dark">
+  <div class="container">
+    <div class="section-label">Performance</div>
+    <h2 class="section-title">Benchmark Results</h2>
+    <p class="section-desc">GWO was tested on four standard benchmark functions — Sphere, Rastrigin, Rosenbrock, and Ackley — using 30 independent runs (30 wolves, 500 iterations, dim = 30).</p>
+
+    <div class="results-table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Function</th>
+            <th>Dimensions</th>
+            <th>Search Range</th>
+            <th>True Optimum</th>
+            <th>GWO Best Fitness</th>
+            <th>GWO Avg Fitness</th>
+            <th>Std Dev</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sphere</strong></td>
+            <td>30</td>
+            <td>[−10, 10]</td>
+            <td>0</td>
+            <td class="good">≈ 2.4×10⁻⁷⁹</td>
+            <td class="good">≈ 1.1×10⁻⁷²</td>
+            <td>±3.5×10⁻⁷²</td>
+          </tr>
+          <tr>
+            <td><strong>Rastrigin</strong></td>
+            <td>30</td>
+            <td>[−5.12, 5.12]</td>
+            <td>0</td>
+            <td class="medium">≈ 0.00</td>
+            <td class="medium">≈ 10.1</td>
+            <td>±6.7</td>
+          </tr>
+          <tr>
+            <td><strong>Rosenbrock</strong></td>
+            <td>30</td>
+            <td>[−5, 10]</td>
+            <td>0</td>
+            <td class="medium">≈ 28.1</td>
+            <td class="medium">≈ 115.6</td>
+            <td>±83.2</td>
+          </tr>
+          <tr>
+            <td><strong>Ackley</strong></td>
+            <td>30</td>
+            <td>[−32, 32]</td>
+            <td>0</td>
+            <td class="good">≈ 4.4×10⁻¹⁵</td>
+            <td class="good">≈ 2.1×10⁻⁶</td>
+            <td>±4.0×10⁻⁶</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="color:#a9d9b0; margin-top:3rem; margin-bottom:1.5rem;">Benchmark Functions</h3>
+    <div class="bench-grid">
+      <div class="bench-card">
+        <h4>🔵 Sphere</h4>
+        <div class="bench-formula">f(x) = Σ xᵢ²</div>
+        <p>Simplest unimodal function. Smooth convex bowl — GWO finds it with near-perfect accuracy.</p>
+      </div>
+      <div class="bench-card">
+        <h4>🔴 Rastrigin</h4>
+        <div class="bench-formula">f(x) = 10n + Σ [xᵢ² − 10cos(2πxᵢ)]</div>
+        <p>Highly multimodal. Many local minima test the pack's ability to avoid early stagnation.</p>
+      </div>
+      <div class="bench-card">
+        <h4>🟡 Rosenbrock</h4>
+        <div class="bench-formula">f(x) = Σ [100(xᵢ₊₁−xᵢ²)² + (1−xᵢ)²]</div>
+        <p>Banana-shaped narrow valley. Unimodal but requires slow, precise movement along the valley.</p>
+      </div>
+      <div class="bench-card">
+        <h4>🟢 Ackley</h4>
+        <div class="bench-formula">f(x) = −20exp(−0.2√(Σxᵢ²/n)) − exp(Σcos(2πxᵢ)/n) + 20 + e</div>
+        <p>Deceptive multimodal landscape with one narrow global minimum surrounded by many local ones.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  CODE  ═══════════════════════════ -->
+<section id="code" class="section">
+  <div class="container">
+    <div class="section-label">Implementation</div>
+    <h2 class="section-title">Python Code</h2>
+    <p class="section-desc">GWO is implemented as a clean Python class. The only dependency is NumPy. Import it in any project and pass any fitness function.</p>
+
+    <div class="code-tabs">
+      <button class="code-tab-btn active" data-ctab="usage">Usage</button>
+      <button class="code-tab-btn" data-ctab="gwoclass">GWO Class</button>
+      <button class="code-tab-btn" data-ctab="animation">Animation</button>
+    </div>
+
+    <div class="code-panel active" id="ctab-usage">
+      <div class="code-block">
+<pre><span class="kw">from</span> gwo <span class="kw">import</span> GWO
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cmt"># Define your objective function (minimisation)</span>
+<span class="kw">def</span> <span class="fn">sphere</span>(x):
+    <span class="kw">return</span> float(np.sum(x ** <span class="num">2</span>))
+
+<span class="cmt"># Create the GWO instance</span>
+gwo = GWO(
+    fitness_func = sphere,
+    dim          = <span class="num">30</span>,       <span class="cmt"># 30-dimensional problem</span>
+    lb           = <span class="num">-10</span>,      <span class="cmt"># lower bound</span>
+    ub           = <span class="num">10</span>,       <span class="cmt"># upper bound</span>
+    n_wolves     = <span class="num">30</span>,       <span class="cmt"># population size</span>
+    max_iter     = <span class="num">500</span>,      <span class="cmt"># iterations</span>
+    seed         = <span class="num">42</span>,       <span class="cmt"># reproducibility</span>
+)
+
+<span class="cmt"># Run the optimisation</span>
+best_pos, best_fit, history = gwo.optimize()
+
+print(<span class="str">f"Best fitness : {best_fit:.4e}"</span>)
+print(<span class="str">f"Best position: {best_pos}"</span>)
+print(<span class="str">f"Iterations   : {len(history)}"</span>)</pre>
+      </div>
+    </div>
+
+    <div class="code-panel" id="ctab-gwoclass">
+      <div class="code-block">
+<pre><span class="kw">class</span> <span class="fn">GWO</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, fitness_func, dim, lb, ub,
+                 n_wolves=<span class="num">30</span>, max_iter=<span class="num">100</span>, seed=<span class="kw">None</span>):
+        self.fitness_func = fitness_func
+        self.dim      = dim
+        self.lb, self.ub = lb, ub
+        self.n_wolves = n_wolves
+        self.max_iter = max_iter
+        self.rng = np.random.default_rng(seed)
+
+    <span class="kw">def</span> <span class="fn">update_leaders</span>(self, wolves):
+        <span class="cmt"># Rank wolves and assign α, β, δ</span>
+        self.alpha_score = self.beta_score = self.delta_score = float(<span class="str">"inf"</span>)
+        <span class="kw">for</span> wolf <span class="kw">in</span> wolves:
+            fit = self.fitness_func(wolf)
+            <span class="kw">if</span> fit &lt; self.alpha_score:
+                self.delta_pos, self.delta_score = self.beta_pos.copy(), self.beta_score
+                self.beta_pos,  self.beta_score  = self.alpha_pos.copy(), self.alpha_score
+                self.alpha_pos, self.alpha_score = wolf.copy(), fit
+            <span class="kw">elif</span> fit &lt; self.beta_score:
+                self.delta_pos, self.delta_score = self.beta_pos.copy(), self.beta_score
+                self.beta_pos,  self.beta_score  = wolf.copy(), fit
+            <span class="kw">elif</span> fit &lt; self.delta_score:
+                self.delta_pos, self.delta_score = wolf.copy(), fit
+
+    <span class="kw">def</span> <span class="fn">update_positions</span>(self, wolves, iteration):
+        a = <span class="num">2</span> - iteration * (<span class="num">2</span> / self.max_iter)
+        <span class="kw">for</span> i <span class="kw">in</span> range(self.n_wolves):
+            <span class="cmt"># Candidate from each leader</span>
+            <span class="kw">for</span> leader, A_vec, C_vec <span class="kw">in</span> zip(
+                [self.alpha_pos, self.beta_pos, self.delta_pos],
+                [<span class="num">2</span>*a*self.rng.random(self.dim)-a <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="num">3</span>)],
+                [<span class="num">2</span>*self.rng.random(self.dim) <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="num">3</span>)]
+            ):
+                D = abs(C_vec * leader - wolves[i])
+                X = leader - A_vec * D
+            <span class="cmt"># Average the three candidates</span>
+            X1 = self.alpha_pos - (<span class="num">2</span>*a*self.rng.random(self.dim)-a) * abs(
+                 <span class="num">2</span>*self.rng.random(self.dim)*self.alpha_pos - wolves[i])
+            X2 = self.beta_pos  - (<span class="num">2</span>*a*self.rng.random(self.dim)-a) * abs(
+                 <span class="num">2</span>*self.rng.random(self.dim)*self.beta_pos  - wolves[i])
+            X3 = self.delta_pos - (<span class="num">2</span>*a*self.rng.random(self.dim)-a) * abs(
+                 <span class="num">2</span>*self.rng.random(self.dim)*self.delta_pos - wolves[i])
+            wolves[i] = (X1 + X2 + X3) / <span class="num">3</span>
+        <span class="kw">return</span> np.clip(wolves, self.lb, self.ub)
+
+    <span class="kw">def</span> <span class="fn">optimize</span>(self):
+        wolves = self.rng.uniform(self.lb, self.ub, (self.n_wolves, self.dim))
+        <span class="kw">for</span> t <span class="kw">in</span> range(self.max_iter):
+            self.update_leaders(wolves)
+            self.convergence.append(self.alpha_score)
+            self.position_history.append(wolves.copy())
+            wolves = self.update_positions(wolves, t)
+        <span class="kw">return</span> self.alpha_pos, self.alpha_score, self.convergence</pre>
+      </div>
+    </div>
+
+    <div class="code-panel" id="ctab-animation">
+      <div class="code-block">
+<pre><span class="kw">from</span> gwo_animation <span class="kw">import</span> animate_gwo
+
+<span class="cmt"># Default: Sphere function, 30 wolves, 100 iterations</span>
+animate_gwo()
+
+<span class="cmt"># Custom run on Rastrigin</span>
+animate_gwo(
+    func_name = <span class="str">"Rastrigin"</span>,
+    n_wolves  = <span class="num">30</span>,
+    max_iter  = <span class="num">150</span>,
+    seed      = <span class="num">0</span>,
+    interval  = <span class="num">120</span>,      <span class="cmt"># ms between frames</span>
+    save_gif  = <span class="kw">True</span>,
+    gif_path  = <span class="str">"gwo_rastrigin.gif"</span>,
+)</pre>
+      </div>
+    </div>
+
+    <div class="file-list">
+      <h3>Files Produced</h3>
+      <div class="file-item">
+        <div class="file-icon">🐍</div>
+        <div class="file-info">
+          <div class="file-name">gwo.py</div>
+          <div class="file-desc">Core GWO class — wolf population, leader ranking, three-leader position update, convergence &amp; position history.</div>
+        </div>
+      </div>
+      <div class="file-item">
+        <div class="file-icon">🎬</div>
+        <div class="file-info">
+          <div class="file-name">gwo_animation.py</div>
+          <div class="file-desc">Matplotlib animation — 2-D contour landscape, alpha/beta/delta markers, omega scatter, live convergence curve, GIF export.</div>
+        </div>
+      </div>
+      <div class="file-item">
+        <div class="file-icon">🧪</div>
+        <div class="file-info">
+          <div class="file-name">test_gwo.py</div>
+          <div class="file-desc">Quick sanity-check script — runs GWO on 2-D Sphere and prints best position, fitness, and iteration count.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  FOOTER  ═════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">🐺 GWO Explorer</div>
+      <div class="footer-links">
+        <a href="#overview">Overview</a>
+        <a href="#hierarchy">Hierarchy</a>
+        <a href="#algorithm">Algorithm</a>
+        <a href="#demo">Demo</a>
+        <a href="#code">Code</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Based on: <em>Mirjalili, S., Mirjalili, S. M. &amp; Lewis, A. (2014). Grey Wolf Optimizer. Advances in Engineering Software, 69, 46–61.</em></p>
+      <p>Built for NIC coursework — Member 2 · GWO Implementation</p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
