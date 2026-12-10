@@ -1,5 +1,41 @@
 # Nature-Inspired Computing — WOA & GWO Comparison
 
+## Quick Start — Run Everything
+
+### 1. Streamlit Dashboard
+```bash
+python -m streamlit run dashboard.py
+```
+Opens at http://localhost:8501 — benchmark comparison, animations, project overview.
+
+### 2. WOA Standalone Website
+```bash
+# Windows
+start woa_website/index.html
+
+# macOS
+open woa_website/index.html
+
+# Linux
+xdg-open woa_website/index.html
+```
+Or simply open `woa_website/index.html` in any browser — no server required.
+
+### 3. GWO Standalone Website
+```bash
+# Windows
+start gwo_website/index.html
+
+# macOS
+open gwo_website/index.html
+
+# Linux
+xdg-open gwo_website/index.html
+```
+Or simply open `gwo_website/index.html` in any browser — no server required.
+
+---
+
 A comparative study of two nature-inspired metaheuristic optimisation algorithms:
 - **WOA** — Whale Optimization Algorithm (Member 1)
 - **GWO** — Grey Wolf Optimizer (Member 2)
