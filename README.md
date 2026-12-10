@@ -123,7 +123,7 @@ best_pos, best_fit, history = gwo.optimize()
 
 print("Best fitness:", best_fit)
 
-### Animation
+### **Animation**
 
 To generate and view the GWO animation, run:
 
